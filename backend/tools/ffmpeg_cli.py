@@ -1,5 +1,6 @@
 import os
 import stat
+import shutil
 
 import platform
 from .common_tools import merge_big_file_if_not_exists
@@ -21,7 +22,8 @@ class FFmpegCLI:
         return cls._instance
     
     def __init__(self):
-        os.chmod(self.ffmpeg_path, stat.S_IRWXU + stat.S_IRWXG + stat.S_IRWXO)
+        if platform.system() != "Darwin" or not shutil.which("ffmpeg"):
+            os.chmod(self.ffmpeg_path, stat.S_IRWXU + stat.S_IRWXG + stat.S_IRWXO)
         
     @property
     def ffmpeg_path(self):
@@ -33,4 +35,4 @@ class FFmpegCLI:
         elif system == "Linux":
             return os.path.join(BASE_DIR, 'ffmpeg',  'linux_x64', 'ffmpeg')
         else:
-            return os.path.join(BASE_DIR, 'ffmpeg', 'macos', 'ffmpeg')
+            return shutil.which('ffmpeg') or os.path.join(BASE_DIR, 'ffmpeg', 'macos', 'ffmpeg')
